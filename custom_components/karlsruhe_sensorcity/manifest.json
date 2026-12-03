@@ -1,10 +1,12 @@
 {
   "domain": "karlsruhe_sensorcity",
   "name": "Karlsruhe Sensor City",
-  "version": "1.1.0",
+  "codeowners": ["@SmileyTom"],
   "config_flow": true,
-  "documentation": "https://geoportal.karlsruhe.de/sensorcity/Dashboard/",
+  "documentation": "https://github.com/SmileyTom/ha-karlsruhe-sensorcity",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/SmileyTom/ha-karlsruhe-sensorcity/issues",
   "requirements": [],
-  "codeowners": [],
-  "iot_class": "cloud_polling"
+  "version": "2.0.0"
 }

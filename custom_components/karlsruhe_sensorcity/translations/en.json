@@ -2,20 +2,161 @@
   "config": {
     "step": {
       "user": {
-        "title": "Karlsruhe Sensor City",
-        "description": "Sensor-Nummer eingeben (z.B. 154 für Wind, 155 für Temperatur)",
+        "title": "Karlsruhe Sensor City – sensor type",
+        "description": "Which kind of sensor would you like to add? In the next step you pick the station from a list.",
         "data": {
-          "name_prefix": "Sensor-Nummer (Präfix des Namens)",
-          "sensor_type": "Sensor-Typ"
+          "sensor_type": "Sensor type"
+        }
+      },
+      "station": {
+        "title": "Select station",
+        "description": "{count} stations available. All sensors of a station (e.g. wind and temperature) are added together. The distance is measured from your Home Assistant location.",
+        "data": {
+          "station": "Station"
+        }
+      },
+      "reconfigure": {
+        "title": "Sensors of {station}",
+        "description": "Choose which sensors of this station are included.",
+        "data": {
+          "sensor_types": "Sensors"
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbindung zum Geoportal fehlgeschlagen",
-      "sensor_not_found": "Kein Sensor mit dieser Nummer gefunden"
+      "cannot_connect": "Could not connect to the Karlsruhe Geoportal. Please try again later.",
+      "no_sensor_selected": "Please select at least one sensor."
     },
     "abort": {
-      "already_configured": "Dieser Sensor ist bereits konfiguriert"
+      "already_configured": "This station is already fully set up.",
+      "devices_added": "The new sensors were added to the existing station.",
+      "no_stations_left": "All available stations are already set up.",
+      "station_not_found": "The station no longer exists in the Geoportal.",
+      "reconfigure_successful": "The station was updated.",
+      "already_in_progress": "Configuration is already in progress."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "description": "The Geoportal publishes new measurements about every 10 minutes.",
+        "data": {
+          "scan_interval": "Polling interval",
+          "max_age": "Maximum age of measurements"
+        },
+        "data_description": {
+          "max_age": "If the latest measurement is older, the sensors are shown as unavailable."
+        }
+      }
+    }
+  },
+  "selector": {
+    "sensor_type": {
+      "options": {
+        "wind": "Wind",
+        "temperature": "Temperature / weather",
+        "soil": "Soil (moisture and temperature)",
+        "rain": "Rain gauge",
+        "water_level": "Water level"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "wind_average_kmh": {
+        "name": "Wind speed (average)"
+      },
+      "wind_direction_degree": {
+        "name": "Wind direction"
+      },
+      "wind_direction_text": {
+        "name": "Wind direction (text)",
+        "state": {
+          "n": "N",
+          "nno": "NNE",
+          "no": "NE",
+          "ono": "ENE",
+          "o": "E",
+          "oso": "ESE",
+          "so": "SE",
+          "sso": "SSE",
+          "s": "S",
+          "ssw": "SSW",
+          "sw": "SW",
+          "wsw": "WSW",
+          "w": "W",
+          "wnw": "WNW",
+          "nw": "NW",
+          "nnw": "NNW"
+        }
+      },
+      "windgust_1s_kmh": {
+        "name": "Wind gust (1 s)"
+      },
+      "windgust_3s_kmh": {
+        "name": "Wind gust (3 s)"
+      },
+      "wind_gust_direction_degree": {
+        "name": "Gust direction"
+      },
+      "wind_measured_at": {
+        "name": "Last measurement wind"
+      },
+      "temp": {
+        "name": "Temperature"
+      },
+      "press": {
+        "name": "Air pressure"
+      },
+      "luftfeuchte": {
+        "name": "Humidity"
+      },
+      "sonnenstrahlung": {
+        "name": "Solar radiation"
+      },
+      "temperature_battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "temperature_measured_at": {
+        "name": "Last measurement temperature"
+      },
+      "soil_moisture_layer": {
+        "name": "Soil moisture layer {layer}"
+      },
+      "soil_temperature_layer": {
+        "name": "Soil temperature layer {layer}"
+      },
+      "soil_battery_voltage": {
+        "name": "Battery voltage soil sensor"
+      },
+      "soil_measured_at": {
+        "name": "Last measurement soil"
+      },
+      "rain_clicks": {
+        "name": "Rain gauge tips"
+      },
+      "rain_battery_voltage": {
+        "name": "Battery voltage rain gauge"
+      },
+      "rain_measured_at": {
+        "name": "Last measurement rain"
+      },
+      "water_level": {
+        "name": "Water level"
+      },
+      "water_level_measured_at": {
+        "name": "Last measurement water level"
+      },
+      "soil_moisture": {
+        "name": "Soil moisture"
+      },
+      "soil_temperature": {
+        "name": "Soil temperature"
+      },
+      "soil_battery": {
+        "name": "Battery soil sensor"
+      }
     }
   }
 }

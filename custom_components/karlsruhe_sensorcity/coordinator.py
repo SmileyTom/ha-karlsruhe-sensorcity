@@ -1,63 +1,83 @@
 """DataUpdateCoordinator for Karlsruhe Sensor City."""
+
 from __future__ import annotations
 
-import logging
 from datetime import timedelta
-from urllib.parse import quote
+import logging
+from typing import Any
 
-import aiohttp
-
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import BASE_URL, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .api import SensorCityClient, SensorCityConnectionError
+from .const import (
+    CONF_DEVICE_ID,
+    CONF_DEVICES,
+    CONF_MAX_AGE,
+    CONF_SCAN_INTERVAL,
+    CONF_SENSOR_TYPE,
+    DEFAULT_MAX_AGE,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+)
+
+try:  # Home Assistant 2026.12+
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+except ImportError:  # pragma: no cover - older Home Assistant
+    UpdateFailedUnreachable = UpdateFailed  # type: ignore[misc,assignment]
 
 _LOGGER = logging.getLogger(__name__)
 
-
-def _build_url(beschreibung: str, name_prefix: str) -> str:
-    where = f"beschreibung = '{beschreibung}' AND name LIKE '{name_prefix}%'"
-    params = (
-        f"f=json"
-        f"&where={quote(where)}"
-        f"&outFields=*"
-        f"&resultRecordCount=1"
-        f"&orderByFields=measured_at%20DESC"
-    )
-    return f"{BASE_URL}?{params}"
+type SensorCityConfigEntry = ConfigEntry[SensorCityCoordinator]
 
 
-class SensorCityCoordinator(DataUpdateCoordinator):
-    """Fetches data for one Sensor City station."""
+class SensorCityCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
+    """Fetches the newest measurement of every device of one station."""
+
+    config_entry: SensorCityConfigEntry
 
     def __init__(
         self,
         hass: HomeAssistant,
-        name: str,
-        sensor_type: str,
-        beschreibung: str,
-        name_prefix: str,
+        entry: SensorCityConfigEntry,
+        client: SensorCityClient,
     ) -> None:
-        self.url = _build_url(beschreibung, name_prefix)
-        self.sensor_name = name
+        self.client = client
+        self.devices: list[tuple[str, str]] = [
+            (device[CONF_SENSOR_TYPE], device[CONF_DEVICE_ID])
+            for device in entry.data[CONF_DEVICES]
+        ]
+        self.max_age = timedelta(hours=entry.options.get(CONF_MAX_AGE, DEFAULT_MAX_AGE))
         super().__init__(
             hass,
             _LOGGER,
-            name=f"{DOMAIN}_{name_prefix}",
-            update_interval=timedelta(seconds=DEFAULT_SCAN_INTERVAL),
+            config_entry=entry,
+            name=f"{DOMAIN}_{entry.entry_id}",
+            update_interval=timedelta(
+                minutes=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+            ),
         )
 
-    async def _async_update_data(self) -> dict:
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(self.url, timeout=aiohttp.ClientTimeout(total=30)) as resp:
-                    resp.raise_for_status()
-                    data = await resp.json()
-        except Exception as err:
-            raise UpdateFailed(f"Fehler beim Abruf von Sensor City: {err}") from err
+    async def _async_update_data(self) -> dict[str, dict[str, Any]]:
+        results = await self.client.async_get_latest_many(self.devices)
 
-        features = data.get("features", [])
-        if not features:
-            raise UpdateFailed(f"Keine Daten für {self.sensor_name}")
+        data: dict[str, dict[str, Any]] = {}
+        errors: list[BaseException] = []
+        for device_id, result in results.items():
+            if isinstance(result, BaseException):
+                errors.append(result)
+                _LOGGER.debug("Abruf für %s fehlgeschlagen: %s", device_id, result)
+            elif result is not None:
+                data[device_id] = result
 
-        return features[0]["attributes"]
+        if errors and not data:
+            first = errors[0]
+            if all(isinstance(err, SensorCityConnectionError) for err in errors):
+                raise UpdateFailedUnreachable(
+                    f"Geoportal Karlsruhe nicht erreichbar: {first}"
+                ) from first
+            raise UpdateFailed(f"Fehler beim Abruf von Sensor City: {first}") from first
+        if not data:
+            raise UpdateFailed("Keine Messwerte für diese Station gefunden")
+        return data

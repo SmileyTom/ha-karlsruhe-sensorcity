@@ -2,20 +2,161 @@
   "config": {
     "step": {
       "user": {
-        "title": "Karlsruhe Sensor City",
-        "description": "Sensor-Nummer eingeben (z.B. 154 für Wind, 155 für Temperatur)",
+        "title": "Karlsruhe Sensor City – Sensortyp",
+        "description": "Welche Art von Sensor möchtest du hinzufügen? Im nächsten Schritt wählst du die Station aus einer Liste.",
         "data": {
-          "name_prefix": "Sensor-Nummer (Präfix des Namens)",
-          "sensor_type": "Sensor-Typ"
+          "sensor_type": "Sensortyp"
+        }
+      },
+      "station": {
+        "title": "Station auswählen",
+        "description": "{count} Stationen verfügbar. Alle Sensoren einer Station (z. B. Wind und Temperatur) werden gemeinsam hinzugefügt. Die Entfernung bezieht sich auf deinen Home-Assistant-Standort.",
+        "data": {
+          "station": "Station"
+        }
+      },
+      "reconfigure": {
+        "title": "Sensoren von {station}",
+        "description": "Wähle aus, welche Sensoren dieser Station eingebunden werden.",
+        "data": {
+          "sensor_types": "Sensoren"
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbindung zum Geoportal fehlgeschlagen",
-      "sensor_not_found": "Kein Sensor mit dieser Nummer gefunden"
+      "cannot_connect": "Verbindung zum Geoportal Karlsruhe fehlgeschlagen. Bitte später erneut versuchen.",
+      "no_sensor_selected": "Bitte mindestens einen Sensor auswählen."
     },
     "abort": {
-      "already_configured": "Dieser Sensor ist bereits konfiguriert"
+      "already_configured": "Diese Station ist bereits vollständig eingerichtet.",
+      "devices_added": "Die neuen Sensoren wurden der bestehenden Station hinzugefügt.",
+      "no_stations_left": "Alle verfügbaren Stationen sind bereits eingerichtet.",
+      "station_not_found": "Die Station ist im Geoportal nicht mehr vorhanden.",
+      "reconfigure_successful": "Die Station wurde aktualisiert.",
+      "already_in_progress": "Die Einrichtung läuft bereits."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen",
+        "description": "Das Geoportal liefert etwa alle 10 Minuten neue Messwerte.",
+        "data": {
+          "scan_interval": "Abfrageintervall",
+          "max_age": "Maximales Alter der Messwerte"
+        },
+        "data_description": {
+          "max_age": "Ist die letzte Messung älter, werden die Sensoren als nicht verfügbar angezeigt."
+        }
+      }
+    }
+  },
+  "selector": {
+    "sensor_type": {
+      "options": {
+        "wind": "Wind",
+        "temperature": "Temperatur / Wetter",
+        "soil": "Boden (Feuchte und Temperatur)",
+        "rain": "Regenschreiber",
+        "water_level": "Wasserpegel"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "wind_average_kmh": {
+        "name": "Windgeschwindigkeit (Ø)"
+      },
+      "wind_direction_degree": {
+        "name": "Windrichtung"
+      },
+      "wind_direction_text": {
+        "name": "Windrichtung (Text)",
+        "state": {
+          "n": "N",
+          "nno": "NNO",
+          "no": "NO",
+          "ono": "ONO",
+          "o": "O",
+          "oso": "OSO",
+          "so": "SO",
+          "sso": "SSO",
+          "s": "S",
+          "ssw": "SSW",
+          "sw": "SW",
+          "wsw": "WSW",
+          "w": "W",
+          "wnw": "WNW",
+          "nw": "NW",
+          "nnw": "NNW"
+        }
+      },
+      "windgust_1s_kmh": {
+        "name": "Böenstärke (1 s)"
+      },
+      "windgust_3s_kmh": {
+        "name": "Böenstärke (3 s)"
+      },
+      "wind_gust_direction_degree": {
+        "name": "Böenrichtung"
+      },
+      "wind_measured_at": {
+        "name": "Letzte Messung Wind"
+      },
+      "temp": {
+        "name": "Temperatur"
+      },
+      "press": {
+        "name": "Luftdruck"
+      },
+      "luftfeuchte": {
+        "name": "Luftfeuchte"
+      },
+      "sonnenstrahlung": {
+        "name": "Sonnenstrahlung"
+      },
+      "temperature_battery_voltage": {
+        "name": "Batteriespannung"
+      },
+      "temperature_measured_at": {
+        "name": "Letzte Messung Temperatur"
+      },
+      "soil_moisture_layer": {
+        "name": "Bodenfeuchte Schicht {layer}"
+      },
+      "soil_temperature_layer": {
+        "name": "Bodentemperatur Schicht {layer}"
+      },
+      "soil_battery_voltage": {
+        "name": "Batteriespannung Bodensensor"
+      },
+      "soil_measured_at": {
+        "name": "Letzte Messung Boden"
+      },
+      "rain_clicks": {
+        "name": "Regenschreiber Kippungen"
+      },
+      "rain_battery_voltage": {
+        "name": "Batteriespannung Regenschreiber"
+      },
+      "rain_measured_at": {
+        "name": "Letzte Messung Regen"
+      },
+      "water_level": {
+        "name": "Wasserstand"
+      },
+      "water_level_measured_at": {
+        "name": "Letzte Messung Pegel"
+      },
+      "soil_moisture": {
+        "name": "Bodenfeuchte"
+      },
+      "soil_temperature": {
+        "name": "Bodentemperatur"
+      },
+      "soil_battery": {
+        "name": "Batterie Bodensensor"
+      }
     }
   }
 }
