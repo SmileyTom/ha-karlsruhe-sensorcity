@@ -1,4 +1,6 @@
 {
   "name": "Karlsruhe Sensor City",
+  "country": "DE",
+  "homeassistant": "2025.10.0",
   "render_readme": true
 }
